@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Cowork — 채팅을 넘어, 함께 일하는 AI 동료</title>
+<meta name="description" content="Claude Cowork 완전 정복 가이드 — 신기능, 채팅과의 차이, 실제 사용법, 검증된 활용 사례까지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500;1,6..72,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ——— light (default) ——— */
+    --paper:      #F7F5F0;
+    --surface:    #FCFBF8;
+    --surface-2:  #FFFFFF;
+    --ink:        #1A1917;
+    --ink-soft:   #55524B;
+    --ink-mute:   #918C81;
+    --line:       #E4E0D6;
+    --line-soft:  #EEEBE3;
+
+    --amber:      #B96A2A;
+    --amber-deep: #9A521C;
+    --amber-soft: #F1E4D3;
+    --slate:      #22303A;
+    --slate-ink:  #EDEAE2;
+    --slate-mute: #8FA0AB;
+    --sage:       #5A7359;
+
+    --code-bg:    #201D19;
+    --code-ink:   #EFE9DE;
+    --code-key:   #E0995A;
+    --code-mute:  #8B8478;
+
+    --shadow:     0 18px 44px -20px rgba(30,24,14,0.28);
+    --serif: 'Newsreader', 'Pretendard', Georgia, serif;
+    --sans:  'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono:  'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:      #141311;
+      --surface:    #1B1916;
+      --surface-2:  #211E1A;
+      --ink:        #F2EEE5;
+      --ink-soft:   #B7B1A4;
+      --ink-mute:   #837D71;
+      --line:       #2D2A25;
+      --line-soft:  #262320;
+      --amber:      #E0995A;
+      --amber-deep: #EBAE76;
+      --amber-soft: #33291D;
+      --slate:      #1E2A33;
+      --slate-ink:  #E9E5DC;
+      --slate-mute: #8497A2;
+      --sage:       #86A385;
+      --code-bg:    #100E0C;
+      --code-ink:   #EFE9DE;
+      --shadow:     0 20px 50px -22px rgba(0,0,0,0.7);
+    }
+  }
+  /* explicit toggle wins over the media query in both directions */
+  :root[data-theme="light"] {
+    --paper:#F7F5F0; --surface:#FCFBF8; --surface-2:#FFFFFF;
+    --ink:#1A1917; --ink-soft:#55524B; --ink-mute:#918C81;
+    --line:#E4E0D6; --line-soft:#EEEBE3;
+    --amber:#B96A2A; --amber-deep:#9A521C; --amber-soft:#F1E4D3;
+    --slate:#22303A; --slate-ink:#EDEAE2; --slate-mute:#8FA0AB; --sage:#5A7359;
+    --code-bg:#201D19; --code-ink:#EFE9DE; --code-mute:#8B8478;
+    --shadow:0 18px 44px -20px rgba(30,24,14,0.28);
+  }
+  :root[data-theme="dark"] {
+    --paper:#141311; --surface:#1B1916; --surface-2:#211E1A;
+    --ink:#F2EEE5; --ink-soft:#B7B1A4; --ink-mute:#837D71;
+    --line:#2D2A25; --line-soft:#262320;
+    --amber:#E0995A; --amber-deep:#EBAE76; --amber-soft:#33291D;
+    --slate:#1E2A33; --slate-ink:#E9E5DC; --slate-mute:#8497A2; --sage:#86A385;
+    --code-bg:#100E0C; --code-ink:#EFE9DE; --code-mute:#8B8478;
+    --shadow:0 20px 50px -22px rgba(0,0,0,0.7);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--amber); color: #fff; }
+
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 40px; }
+  .wrap-narrow { max-width: 900px; margin: 0 auto; padding: 0 40px; }
+
+  /* ————— masthead ————— */
+  .masthead {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .masthead-inner {
+    max-width: 1140px; margin: 0 auto; padding: 13px 40px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .brand .mark {
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    font-size: 20px; color: var(--ink); letter-spacing: -0.01em;
+  }
+  .brand .mark b { font-style: normal; font-weight: 600; color: var(--amber); }
+  .brand .tag {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute);
+    padding-left: 11px; border-left: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; gap: 4px; list-style: none; }
+  .nav a {
+    display: inline-block; padding: 6px 12px; font-size: 13.5px; font-weight: 500;
+    color: var(--ink-soft); text-decoration: none; border-radius: 7px;
+    transition: color .18s, background .18s;
+  }
+  .nav a:hover { color: var(--amber); background: var(--amber-soft); }
+  .nav a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .theme-toggle {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+    cursor: pointer; display: grid; place-items: center; font-size: 16px;
+    transition: border-color .18s, color .18s, transform .18s;
+  }
+  .theme-toggle:hover { border-color: var(--amber); color: var(--amber); transform: translateY(-1px); }
+  .theme-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .theme-toggle .moon { display: none; }
+  :root[data-theme="dark"] .theme-toggle .sun { display: none; }
+  :root[data-theme="dark"] .theme-toggle .moon { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .sun { display: none; }
+    :root:not([data-theme="light"]) .theme-toggle .moon { display: block; }
+  }
+
+  /* ————— hero ————— */
+  .hero { position: relative; padding: 104px 0 84px; }
+  .hero::before {
+    content: ''; position: absolute; z-index: 0;
+    top: -60px; right: -8%; width: 620px; height: 620px; pointer-events: none;
+    background: radial-gradient(circle at 60% 40%,
+       color-mix(in srgb, var(--amber) 38%, transparent) 0%,
+       transparent 62%);
+    opacity: .5; filter: blur(8px);
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--amber-deep);
+    margin-bottom: 30px;
+  }
+  .eyebrow::before {
+    content: ''; width: 30px; height: 1px; background: var(--amber);
+  }
+  .hero h1 {
+    font-family: var(--sans); font-weight: 800;
+    font-size: clamp(42px, 6.4vw, 82px); line-height: 1.04;
+    letter-spacing: -0.035em; text-wrap: balance; margin-bottom: 30px;
+    max-width: 15ch;
+  }
+  .hero h1 .em {
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    letter-spacing: -0.01em; color: var(--amber);
+  }
+  .hero-sub {
+    font-size: 20px; line-height: 1.68; color: var(--ink-soft);
+    max-width: 60ch; margin-bottom: 46px; text-wrap: pretty;
+  }
+  .hero-sub b { color: var(--ink); font-weight: 700; }
+
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line);
+  }
+  .stat { padding: 24px 26px 4px 0; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat .n {
+    font-family: var(--serif); font-weight: 500; font-size: 27px;
+    letter-spacing: -0.02em; color: var(--ink); display: block; line-height: 1.15;
+  }
+  .stat:nth-child(2) .n, .stat:nth-child(4) .n { color: var(--amber); }
+  .stat .l { font-size: 13px; color: var(--ink-mute); margin-top: 8px; display: block; line-height: 1.5; }
+
+  /* ————— section scaffolding ————— */
+  section { padding: 80px 0; }
+  .sec-head { max-width: 760px; margin-bottom: 52px; }
+  .kicker {
+    display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px;
+  }
+  .kicker .no {
+    font-family: var(--serif); font-style: italic; font-weight: 500;
+    font-size: 21px; color: var(--amber); line-height: 1;
+  }
+  .kicker .txt {
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute);
+  }
+  .sec-head h2 {
+    font-family: var(--sans); font-weight: 800; font-size: clamp(28px, 3.8vw, 46px);
+    letter-spacing: -0.03em; line-height: 1.14; text-wrap: balance; margin-bottom: 16px;
+  }
+  .sec-head p { font-size: 17.5px; color: var(--ink-soft); text-wrap: pretty; }
+  .sec-head p b { color: var(--ink); font-weight: 700; }
+
+  /* ————— features ————— */
+  .features {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+  }
+  .feature {
+    padding: 32px 30px 34px; border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line); background: var(--surface);
+    transition: background .2s;
+  }
+  .feature:hover { background: var(--surface-2); }
+  .feature .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .feature .ic { font-size: 24px; line-height: 1; }
+  .feature .badge {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 9px; border-radius: 100px;
+  }
+  .badge.new  { background: var(--amber-soft); color: var(--amber-deep); }
+  .badge.core { color: var(--ink-mute); border: 1px solid var(--line); }
+  .feature h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 10px; }
+  .feature p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.62; }
+
+  /* ————— compare (dark control-room block) ————— */
+  .control {
+    background: var(--slate); color: var(--slate-ink);
+    border-radius: 26px; padding: 60px 56px; box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .control::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--amber) 22%, transparent), transparent 46%);
+  }
+  .control > * { position: relative; }
+  .control .kicker .no { color: var(--amber-deep); }
+  .control .kicker .txt { color: var(--slate-mute); }
+  .control h2 {
+    font-family: var(--sans); font-weight: 800; font-size: clamp(26px, 3.4vw, 40px);
+    letter-spacing: -0.03em; line-height: 1.16; margin-bottom: 14px; text-wrap: balance;
+  }
+  .control .lead { font-size: 17px; color: var(--slate-mute); max-width: 60ch; margin-bottom: 40px; }
+  .control .lead b { color: var(--slate-ink); font-weight: 700; }
+
+  .cmp { display: flex; flex-direction: column; gap: 0; border-top: 1px solid rgba(255,255,255,.1); }
+  .cmp-row {
+    display: grid; grid-template-columns: 150px 1fr 1fr; gap: 28px;
+    padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.1); align-items: start;
+  }
+  .cmp-row .dim {
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate-mute); padding-top: 2px;
+  }
+  .cmp-row .chat { color: color-mix(in srgb, var(--slate-ink) 66%, transparent); font-size: 15px; }
+  .cmp-row .cwk { color: var(--slate-ink); font-size: 15px; }
+  .cmp-row .cwk b { color: var(--amber-deep); font-weight: 600; }
+  .cmp-legend {
+    display: grid; grid-template-columns: 150px 1fr 1fr; gap: 28px;
+    padding-bottom: 16px; font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate-mute);
+  }
+  .cmp-legend .a { color: var(--slate-ink); }
+  .cmp-legend .b { color: var(--amber-deep); }
+  .cmp-note { margin-top: 24px; font-size: 13px; color: var(--slate-mute); line-height: 1.6; }
+
+  /* ————— how-to steps ————— */
+  .steps { display: flex; flex-direction: column; }
+  .step {
+    display: grid; grid-template-columns: 96px 1fr; gap: 36px;
+    padding: 34px 0; border-top: 1px solid var(--line); align-items: start;
+  }
+  .step:last-child { border-bottom: 1px solid var(--line); }
+  .step .idx {
+    font-family: var(--serif); font-weight: 400; font-size: 58px; line-height: .9;
+    color: var(--amber); letter-spacing: -0.02em;
+  }
+  .step h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 9px; }
+  .step p { font-size: 15.5px; color: var(--ink-soft); max-width: 62ch; }
+  .step p b { color: var(--ink); font-weight: 600; }
+
+  .prompt {
+    margin-top: 18px; background: var(--code-bg); color: var(--code-ink);
+    border-radius: 14px; padding: 18px 22px; font-family: var(--mono);
+    font-size: 13px; line-height: 1.7; max-width: 66ch;
+    border: 1px solid rgba(255,255,255,.06);
+  }
+  .prompt::before {
+    content: attr(data-label); display: block; font-size: 10px; letter-spacing: 0.16em;
+    color: var(--code-key); margin-bottom: 10px; font-weight: 600;
+  }
+
+  /* permission modes */
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 40px; }
+  .mode {
+    border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px;
+    background: var(--surface); border-top: 3px solid var(--amber);
+  }
+  .mode:nth-child(2) { border-top-color: var(--sage); }
+  .mode:nth-child(3) { border-top-color: var(--amber-deep); }
+  .mode b {
+    display: block; font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+    letter-spacing: 0.08em; margin-bottom: 8px; color: var(--ink);
+  }
+  .mode p { font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+
+  /* ————— cases ————— */
+  .case {
+    display: grid; grid-template-columns: 1fr 300px; gap: 48px;
+    padding: 44px 0; border-top: 1px solid var(--line); align-items: start;
+  }
+  .case:last-of-type { border-bottom: 1px solid var(--line); }
+  .case .cno {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--amber-deep); display: block; margin-bottom: 14px;
+  }
+  .case h3 { font-family: var(--sans); font-size: 27px; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 14px; text-wrap: balance; }
+  .case p { font-size: 15.5px; color: var(--ink-soft); line-height: 1.68; }
+  .case .prompt { font-size: 12.5px; }
+  .case-side { position: relative; }
+  .case-side .st {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute);
+    padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 20px;
+  }
+  .kpi { margin-bottom: 22px; }
+  .kpi:last-child { margin-bottom: 0; }
+  .kpi b {
+    font-family: var(--serif); font-weight: 500; font-size: 34px; letter-spacing: -0.02em;
+    color: var(--amber); display: block; line-height: 1.05;
+  }
+  .kpi span { font-size: 13px; color: var(--ink-soft); display: block; margin-top: 6px; }
+
+  /* ————— tips ————— */
+  .tips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .tip {
+    border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px; background: var(--surface);
+  }
+  .tip.warn {
+    border-color: color-mix(in srgb, var(--amber) 40%, var(--line));
+    background: var(--amber-soft);
+  }
+  .tip h4 { font-size: 16px; font-weight: 700; margin-bottom: 9px; display: flex; align-items: center; gap: 9px; letter-spacing: -0.01em; }
+  .tip p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.62; }
+
+  /* ————— footer ————— */
+  footer { border-top: 1px solid var(--line); padding: 56px 0 72px; margin-top: 40px; }
+  footer h4 {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ink-mute); margin-bottom: 20px;
+  }
+  .src { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+  .src li { font-size: 14px; line-height: 1.5; }
+  .src a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--line); transition: color .16s, border-color .16s; }
+  .src a:hover { color: var(--amber); border-color: var(--amber); }
+  .foot-meta { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--ink-mute); line-height: 1.6; }
+
+  /* ————— scroll reveal ————— */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+  /* ————— responsive ————— */
+  @media (max-width: 900px) {
+    .nav { display: none; }
+    .features { grid-template-columns: repeat(2, 1fr); }
+    .modes { grid-template-columns: 1fr; }
+    .case { grid-template-columns: 1fr; gap: 30px; }
+    .case-side { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .case-side .st { grid-column: 1 / -1; }
+    .control { padding: 44px 32px; border-radius: 20px; }
+    .cmp-legend, .cmp-row { grid-template-columns: 110px 1fr 1fr; gap: 16px; }
+  }
+  @media (max-width: 640px) {
+    .wrap, .wrap-narrow { padding: 0 22px; }
+    .masthead-inner { padding: 12px 22px; }
+    .brand .tag { display: none; }
+    .hero { padding: 68px 0 60px; }
+    .stat-strip { grid-template-columns: 1fr 1fr; }
+    .stat { border-right: 0; }
+    .stat:nth-child(odd) { border-right: 1px solid var(--line); }
+    .stat:nth-child(3), .stat:nth-child(4) { border-top: 1px solid var(--line); }
+    .features { grid-template-columns: 1fr; }
+    .tips { grid-template-columns: 1fr; }
+    .cmp-legend { display: none; }
+    .cmp-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
+    .cmp-row .dim { color: var(--amber-deep); }
+    .cmp-row .chat::before { content: '채팅 · '; color: var(--slate-mute); }
+    .cmp-row .cwk::before  { content: 'Cowork · '; color: var(--amber-deep); }
+    .step { grid-template-columns: 60px 1fr; gap: 20px; }
+    .step .idx { font-size: 40px; }
+    .case-side { grid-template-columns: 1fr; }
+    .src { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="mark">Claude <b>Cowork</b></span>
+      <span class="tag">완전 정복</span>
+    </div>
+    <nav aria-label="섹션">
+      <ul class="nav">
+        <li><a href="#features">신기능</a></li>
+        <li><a href="#compare">채팅 vs Cowork</a></li>
+        <li><a href="#howto">사용법</a></li>
+        <li><a href="#cases">활용 사례</a></li>
+        <li><a href="#tips">시작 팁</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="라이트/다크 전환">
+      <span class="sun" aria-hidden="true">☀︎</span>
+      <span class="moon" aria-hidden="true">☾</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ══════ HERO ══════ -->
+  <section class="hero wrap">
+    <span class="eyebrow">Claude Cowork · 2026 가이드</span>
+    <h1>채팅을 넘어,<br><span class="em">함께 일하는</span> AI 동료로</h1>
+    <p class="hero-sub">Claude Cowork는 <b>질문에 답하는 AI가 아니라, 업무를 대신 수행하는 에이전트</b>입니다.
+    파일 정리부터 보고서·엑셀·슬라이드 제작, 정기 업무 자동화까지 — 터미널도 코딩도 없이,
+    말로 지시하면 여러 단계를 스스로 계획하고 끝까지 실행합니다.</p>
+    <div class="stat-strip">
+      <div class="stat"><span class="n">멀티스텝</span><span class="l">한 번의 지시로 계획→실행→산출물까지</span></div>
+      <div class="stat"><span class="n">클라우드 실행</span><span class="l">기기를 꺼도 원격 세션이 계속 작업</span></div>
+      <div class="stat"><span class="n">12+ 커넥터</span><span class="l">Google Workspace·Slack 등 MCP 연동</span></div>
+      <div class="stat"><span class="n">유료 전 플랜</span><span class="l">Pro·Max·Team·Enterprise에서 이용</span></div>
+    </div>
+  </section>
+
+  <!-- ══════ 01 FEATURES ══════ -->
+  <section id="features" class="wrap reveal">
+    <div class="sec-head">
+      <div class="kicker"><span class="no">01</span><span class="txt">What's New</span></div>
+      <h2>신기능과 주요 특징</h2>
+      <p>Cowork는 Claude Code의 에이전트 아키텍처를 일반 지식노동자용으로 옮긴 작업 환경입니다.
+      2026년 상반기 업데이트로 예약 실행·모바일 연동·플러그인 생태계까지 갖추며 <b>업무 자동화 허브</b>로 진화했습니다.</p>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <div class="top"><span class="ic">🗂️</span><span class="badge core">핵심</span></div>
+        <h3>로컬 파일 직접 접근</h3>
+        <p>파일을 일일이 업로드하지 않고, 지정한 폴더의 파일을 직접 읽고·수정하고·생성합니다. 권한은 폴더 단위로 사용자가 명시적으로 부여합니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">☁️</span><span class="badge core">핵심</span></div>
+        <h3>원격 클라우드 세션</h3>
+        <p>작업이 Anthropic 서버의 격리 환경에서 실행됩니다. 노트북을 덮어도 작업은 계속되고, 세션과 파일은 계정에 저장돼 데스크톱·웹·모바일 어디서든 이어집니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">🧩</span><span class="badge core">핵심</span></div>
+        <h3>병렬 작업 조율</h3>
+        <p>복잡한 프로젝트를 하위 작업으로 분해해 동시에 진행합니다. 여러 세션을 병렬로 띄워 서로 다른 업무를 한꺼번에 맡길 수도 있습니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">⏰</span><span class="badge new">New</span></div>
+        <h3>스케줄 작업 · 예약 실행</h3>
+        <p>“매일 아침 8시 30분에 일정·메일 브리핑”처럼 자연어로 반복 업무를 예약합니다. 기기가 꺼져 있어도 원격에서 정시에 실행됩니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">📱</span><span class="badge new">New</span></div>
+        <h3>모바일 연동 · Dispatch</h3>
+        <p>출근길에 폰으로 지시하면, 자리에 도착했을 때 완료된 결과물을 확인합니다. 모바일 앱과 데스크톱이 하나의 세션으로 연결됩니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">🔌</span><span class="badge new">New</span></div>
+        <h3>플러그인 & MCP 커넥터</h3>
+        <p>스킬·커넥터·서브에이전트를 묶은 플러그인을 마켓플레이스에서 설치합니다. Google Workspace, Slack 등 12종 이상 서비스와 연동됩니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">📊</span><span class="badge core">핵심</span></div>
+        <h3>전문적 산출물 생성</h3>
+        <p>수식이 살아있는 Excel, 디자인이 적용된 PowerPoint, 서식을 갖춘 Word/PDF를 직접 만듭니다. Excel 분석을 PPT로 넘기는 크로스앱 작업도 지원합니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">🌐</span><span class="badge core">핵심</span></div>
+        <h3>브라우저 자동화</h3>
+        <p>Claude in Chrome과 연결하면 웹페이지 클릭·입력·양식 작성 등 브라우저 기반 작업까지 자동으로 수행합니다.</p>
+      </article>
+      <article class="feature">
+        <div class="top"><span class="ic">📁</span><span class="badge new">New</span></div>
+        <h3>프로젝트 & 전역 지침</h3>
+        <p>관련 작업을 프로젝트로 묶어 파일·컨텍스트·지침·메모리를 공유하고, Settings에서 모든 세션에 적용되는 표준 지침을 설정합니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════ 02 COMPARE ══════ -->
+  <section id="compare" class="wrap reveal">
+    <div class="control">
+      <div class="kicker"><span class="no">02</span><span class="txt">Chat vs Cowork</span></div>
+      <h2>채팅과 무엇이 다른가</h2>
+      <p class="lead">같은 Claude지만 일하는 방식이 다릅니다. 결론부터 말하면 —
+      <b>“물어보는 일”은 채팅, “맡기는 일”은 Cowork</b>입니다.</p>
+
+      <div class="cmp">
+        <div class="cmp-legend">
+          <span></span><span class="a">💬 채팅 (Chat)</span><span class="b">🤝 Cowork</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">작업 방식</span>
+          <span class="chat">질문 1회 → 답변 1회의 대화형 응답</span>
+          <span class="cwk"><b>계획 → 다단계 자동 실행 → 산출물 전달</b>까지 스스로 완주</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">파일 접근</span>
+          <span class="chat">필요한 파일을 매번 수동 업로드</span>
+          <span class="cwk">권한을 준 <b>로컬 폴더를 직접 읽고 쓰기</b> — 업로드 불필요</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">지속성</span>
+          <span class="chat">창을 닫으면 중단, 컨텍스트 제한 존재</span>
+          <span class="cwk"><b>기기를 꺼도 클라우드에서 계속 실행</b>, 장시간 작업 가능</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">산출물</span>
+          <span class="chat">텍스트 답변·아티팩트(미리보기) 중심</span>
+          <span class="cwk"><b>실제 파일</b> — 수식 포함 Excel, PPT, Word, PDF, 웹앱</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">자동화</span>
+          <span class="chat">매번 사람이 대화를 시작해야 함</span>
+          <span class="cwk"><b>스케줄 작업으로 정기 실행</b>, 스킬로 반복 업무 표준화</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">적합한 일</span>
+          <span class="chat">아이디어 논의, 초안 검토, 빠른 질문·요약</span>
+          <span class="cwk">파일 정리, 보고서 제작, 데이터 취합, 리서치 종합, 반복 업무</span>
+        </div>
+        <div class="cmp-row">
+          <span class="dim">사용량</span>
+          <span class="chat">상대적으로 적음</span>
+          <span class="cwk">연산 집약적이라 <b>사용량을 더 많이 소비</b> — 가치 큰 업무에 투입</span>
+        </div>
+      </div>
+      <p class="cmp-note">※ 채팅의 메모리는 Cowork로 자동 이전되지 않으며, 프로젝트 단위 메모리를 별도로 사용합니다. Cowork는 Pro·Max·Team·Enterprise 등 유료 플랜에서 이용 가능합니다.</p>
+    </div>
+  </section>
+
+  <!-- ══════ 03 HOW-TO ══════ -->
+  <section id="howto" class="wrap-narrow reveal">
+    <div class="sec-head">
+      <div class="kicker"><span class="no">03</span><span class="txt">How To</span></div>
+      <h2>실제 사용법 — 다섯 단계</h2>
+      <p>데스크톱 앱(macOS·Windows)에서 가장 강력하게 작동하며, 웹과 모바일에서도 베타로 쓸 수 있습니다. 로컬 파일·브라우저 작업에는 데스크톱 앱 연결이 필요합니다.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="idx">1</div>
+        <div>
+          <h3>Cowork 모드 진입</h3>
+          <p>Claude 데스크톱 앱 또는 claude.ai 입력창에서 <b>Cowork</b>를 선택합니다. 유료 플랜(Pro 이상)과 인터넷 연결만 있으면 별도 설치 없이 바로 시작됩니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="idx">2</div>
+        <div>
+          <h3>작업 폴더 연결 & 권한 부여</h3>
+          <p>“Work in a folder”로 작업할 폴더를 지정합니다. 읽기·편집·삭제 권한을 일회성 또는 상시 허용으로 고를 수 있으며, Claude는 <b>부여된 폴더 안에서만</b> 작업합니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="idx">3</div>
+        <div>
+          <h3>결과물 기준으로 지시</h3>
+          <p>과정을 나열하기보다 원하는 결과물과 기준을 명확히 설명하는 편이 효과적입니다. Claude가 계획을 먼저 제시하면 검토 후 실행을 승인하세요.</p>
+          <div class="prompt" data-label="PROMPT 예시">이 폴더의 파일을 유형별로 정리해줘. 이름이 불명확한 파일은 내용을 확인해 알기 쉽게 바꾸고, 중복 파일은 목록을 먼저 보여준 뒤 삭제해줘. 완료 후 변경 내역을 요약 보고서로 만들어줘.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="idx">4</div>
+        <div>
+          <h3>진행 상황 모니터링</h3>
+          <p>사이드바 작업 목록(태스크)에서 단계별 진행률을 실시간으로 확인합니다. 되돌리기 어려운 작업은 실행 전 확인을 요청합니다. 그동안 다른 세션을 병렬로 띄워도 됩니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="idx">5</div>
+        <div>
+          <h3>산출물 확인 → 자동화로 확장</h3>
+          <p>완료 요약과 함께 생성·수정된 파일을 받습니다. 잘 작동한 작업은 <b>스킬로 저장</b>해 한 마디로 재실행하거나, <b>스케줄 작업</b>으로 등록해 정기 자동화하세요.</p>
+          <div class="prompt" data-label="PROMPT 예시">방금 한 유튜브 채널 모니터링 작업을 스킬로 만들어줘. 그리고 매주 월요일 오전 9시에 자동 실행되도록 예약해줘.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modes">
+      <div class="mode"><b>MANUAL</b><p>모든 작업을 단계마다 승인. 처음 사용하거나 중요한 파일을 다룰 때 권장합니다.</p></div>
+      <div class="mode"><b>AUTO</b><p>안전 점검 후 자동 진행. 익숙해진 반복 업무에 적합하며, 사용량은 더 소비됩니다.</p></div>
+      <div class="mode"><b>SKIP</b><p>확인 없이 즉시 실행. 위험도가 낮고 검증된 작업에만 제한적으로 사용하세요.</p></div>
+    </div>
+  </section>
+
+  <!-- ══════ 04 CASES ══════ -->
+  <section id="cases" class="wrap reveal">
+    <div class="sec-head">
+      <div class="kicker"><span class="no">04</span><span class="txt">Use Cases</span></div>
+      <h2>실전 활용 사례 다섯 가지</h2>
+      <p>Anthropic 팀과 국내 사용자들이 실제로 검증한 사례입니다. 위험도가 낮은 <b>파일 정리 → 문서 자동화 → 정기 업무</b> 순으로 확장하는 것을 권장합니다.</p>
+    </div>
+
+    <div class="case">
+      <div>
+        <span class="cno">Case 01 · 파일 관리</span>
+        <h3>다운로드 폴더 대청소</h3>
+        <p>몇 달간 쌓인 파일을 유형·주제별 폴더로 분류하고, 의미 없는 파일명을 내용 기반으로 바꾸며, 해시 비교로 중복까지 찾아 정리합니다. Anthropic 데모에서는 6개월간 쌓인 80개 파일을 11개 폴더로 정리하고 중복 27개를 제거해 용량을 25.5% 줄였습니다.</p>
+        <div class="prompt" data-label="이렇게 지시하세요">다운로드 폴더를 정리해줘. 문서·이미지·설치파일 등 유형별 폴더로 분류하고, "스크린샷(3).png" 같은 파일은 내용을 보고 이름을 바꿔줘. 중복은 목록 확인 후 삭제.</div>
+      </div>
+      <aside class="case-side">
+        <div class="st">기대 효과</div>
+        <div class="kpi"><b>80 → 11</b><span>파일을 11개 폴더로 자동 분류 (데모 기준)</span></div>
+        <div class="kpi"><b>−25.5%</b><span>중복 27개 제거로 용량 절감</span></div>
+      </aside>
+    </div>
+
+    <div class="case">
+      <div>
+        <span class="cno">Case 02 · 하루 준비</span>
+        <h3>아침 미팅 브리핑 자동화</h3>
+        <p>캘린더·Slack·CRM 커넥터를 횡단 검색해 당일 미팅 5~10건의 참석자, 맥락, 지난 논의사항을 한 장짜리 브리핑으로 정리합니다. 스케줄 작업으로 등록하면 매일 아침 자동으로 도착합니다. PM·영업·CS 등 미팅이 많은 직군에 즉효가 있습니다.</p>
+        <div class="prompt" data-label="이렇게 지시하세요">매일 오전 8시 30분에 오늘 캘린더 일정, 관련 Slack 논의, 지난 미팅 기록을 종합해 미팅별 준비 브리핑 문서를 만들어줘.</div>
+      </div>
+      <aside class="case-side">
+        <div class="st">기대 효과</div>
+        <div class="kpi"><b>5~10건</b><span>매일 미팅 사전 브리핑 자동 생성</span></div>
+        <div class="kpi"><b>5분</b><span>미팅 직전 검토만으로 준비 완료</span></div>
+      </aside>
+    </div>
+
+    <div class="case">
+      <div>
+        <span class="cno">Case 03 · 데이터 정리</span>
+        <h3>영수증 → 경비정산 엑셀</h3>
+        <p>폴더에 모아둔 영수증 스크린샷·PDF를 읽어 날짜·금액·항목을 추출하고, 카테고리를 분류하며, 외화는 환율까지 변환해 회사 경비정산 양식(Excel)으로 완성합니다. 비정형 파일에서 구조화된 데이터를 뽑아내는 Cowork의 강점이 잘 드러납니다.</p>
+        <div class="prompt" data-label="이렇게 지시하세요">영수증 폴더의 이미지·PDF에서 날짜/가맹점/금액을 추출해서 첨부한 경비정산 양식에 맞춰 엑셀로 정리해줘. 달러 결제 건은 결제일 환율로 원화 환산해줘.</div>
+      </div>
+      <aside class="case-side">
+        <div class="st">기대 효과</div>
+        <div class="kpi"><b>월 1~2h</b><span>경비 처리 시간 절약</span></div>
+        <div class="kpi"><b>수식 포함</b><span>합계·분류가 살아있는 실제 엑셀 산출</span></div>
+      </aside>
+    </div>
+
+    <div class="case">
+      <div>
+        <span class="cno">Case 04 · 문서 제작</span>
+        <h3>산재된 자료 → 보고서·슬라이드</h3>
+        <p>회의록, 리서치 노트, 이메일, 참고 링크를 폴더에 넣어주면 하나의 일관된 보고서 초안으로 종합하고, 자료 간 모순되는 내용까지 짚어줍니다. Anthropic의 PM은 이 방식으로 20페이지 콘퍼런스 발표 덱을 약 1시간 만에 완성했습니다. 강의자료·기획서·분기 보고서에 그대로 응용할 수 있습니다.</p>
+        <div class="prompt" data-label="이렇게 지시하세요">이 폴더의 회의록과 리서치 노트를 종합해 임원 보고용 10페이지 보고서 초안을 만들어줘. 자료 간 수치가 어긋나는 부분이 있으면 별도로 표시해줘.</div>
+      </div>
+      <aside class="case-side">
+        <div class="st">기대 효과</div>
+        <div class="kpi"><b>≈ 1시간</b><span>20페이지 콘퍼런스 덱 제작 (실사례)</span></div>
+        <div class="kpi"><b>모순 검출</b><span>자료 간 불일치 자동 지적</span></div>
+      </aside>
+    </div>
+
+    <div class="case">
+      <div>
+        <span class="cno">Case 05 · 정기 업무 자동화</span>
+        <h3>스킬 + 스케줄로 업무 시스템화</h3>
+        <p>모니터링·클리핑·월간 보고처럼 매번 같은 절차를 반복하는 업무를 스킬로 저장하고 스케줄로 예약하면 “내가 시키지 않아도 돌아가는” 업무 시스템이 됩니다. 국내 사례로는 유튜브 채널 모니터링 리포트, 해외 뉴스 클리핑→뉴스레터 초안, 구글 드라이브 데이터를 취합한 월간 성과 보고서, 뉴스레터 1편을 4개 SNS 채널용 콘텐츠로 변환(작업 시간 약 50% 단축) 등이 있습니다.</p>
+        <div class="prompt" data-label="이렇게 지시하세요">매주 금요일 오후 4시에 이번 주 매출 시트, SNS 성과, 주요 이슈를 취합해 주간 성과 보고서를 만들고 요약과 함께 전달해줘.</div>
+      </div>
+      <aside class="case-side">
+        <div class="st">기대 효과</div>
+        <div class="kpi"><b>−50%</b><span>멀티채널 콘텐츠 제작 시간 (사용자 사례)</span></div>
+        <div class="kpi"><b>주 1회→0</b><span>수작업 보고서 취합 제거</span></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══════ 05 TIPS ══════ -->
+  <section id="tips" class="wrap-narrow reveal">
+    <div class="sec-head">
+      <div class="kicker"><span class="no">05</span><span class="txt">Getting Started</span></div>
+      <h2>바로 시작하는 요령과 주의사항</h2>
+    </div>
+    <div class="tips">
+      <div class="tip">
+        <h4>✅ 낮은 위험부터 신뢰 쌓기</h4>
+        <p>폴더 정리 → 영수증 정리 → 미팅 브리핑 순으로 확장하세요. 결과 검증이 쉬운 작업부터 Auto 모드로 넘어가는 것이 안전합니다.</p>
+      </div>
+      <div class="tip">
+        <h4>✅ 결과물·기준 중심으로 지시</h4>
+        <p>“어떻게”보다 “무엇을, 어떤 기준으로”를 설명하세요. 참고할 샘플(기존 보고서·좋아하는 뉴스레터)을 함께 주면 품질이 크게 올라갑니다.</p>
+      </div>
+      <div class="tip">
+        <h4>✅ 잘 된 작업은 스킬로 저장</h4>
+        <p>“방금 작업을 스킬로 만들어줘” 한 마디면 재사용 가능한 업무 절차가 됩니다. 스킬 + 스케줄 조합이 Cowork 활용의 정점입니다.</p>
+      </div>
+      <div class="tip warn">
+        <h4>⚠️ 삭제 전 백업, 사용량 관리</h4>
+        <p>중요 폴더는 백업 후 작업하고 삭제는 Manual 모드로 확인하세요. Cowork는 채팅보다 사용량 소비가 크므로, 가치가 큰 업무에 우선 투입하는 편이 경제적입니다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <h4>출처 및 참고 자료</h4>
+  <ul class="src">
+    <li><a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork" target="_blank" rel="noopener">Anthropic 지원 센터 — Get started with Claude Cowork</a></li>
+    <li><a href="https://www.anthropic.com/product/claude-cowork" target="_blank" rel="noopener">Anthropic — Claude Cowork 제품 페이지</a></li>
+    <li><a href="https://www.gpters.org/nocode/post/how-use-claude-cowork-0CdQIT9LWrd3Zbl" target="_blank" rel="noopener">지피터스 — Anthropic 팀의 Cowork 활용 사례 7가지</a></li>
+    <li><a href="https://www.gpters.org/nocode/post/summary-how-use-claude-1s9HnCamgNA8tFZ" target="_blank" rel="noopener">지피터스 — Cowork 사용법 총정리: Dispatch부터 플러그인까지</a></li>
+    <li><a href="https://blog.highoutputclub.com/claude-cowork-use-cases/" target="_blank" rel="noopener">하이아웃풋클럽 — 코워크 활용 사례 10가지</a></li>
+    <li><a href="https://www.datacamp.com/tutorial/claude-cowork-tutorial" target="_blank" rel="noopener">DataCamp — Claude Cowork Tutorial</a></li>
+  </ul>
+  <div class="foot-meta">Claude 강의안 자료 · Claude Cowork 완전 정복 — 2026년 7월 기준 정보로 작성되었으며, 기능·플랜 정책은 변경될 수 있습니다.</div>
+</footer>
+
+<script>
+  (function () {
+    // theme toggle — persists choice, otherwise follows OS
+    var root = document.documentElement;
+    var KEY = 'cowork-theme';
+    try {
+      var saved = localStorage.getItem(KEY);
+      if (saved) root.setAttribute('data-theme', saved);
+    } catch (e) {}
+    var btn = document.getElementById('themeToggle');
+    btn.addEventListener('click', function () {
+      var cur = root.getAttribute('data-theme');
+      if (!cur) {
+        cur = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      var next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+
+    // scroll reveal
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = document.querySelectorAll('.reveal');
+    if (reduce || !('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('in'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      els.forEach(function (el) { io.observe(el); });
+    }
+  })();
+</script>
+</body>
+</html>
