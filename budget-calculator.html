@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>예산 자동 분배 계산기</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --ok: #059669;
+    --shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 1.5rem; margin: 0 0 6px; font-weight: 800; }
+  header p { color: var(--muted); margin: 0; font-size: 0.9rem; }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  label.block { display: block; font-weight: 700; margin-bottom: 8px; font-size: 0.95rem; }
+
+  .budget-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 4px 14px;
+    transition: border-color .15s;
+  }
+  .budget-input:focus-within { border-color: var(--accent); }
+  .budget-input input {
+    border: 0;
+    outline: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    width: 100%;
+    padding: 10px 0;
+    background: transparent;
+    color: var(--ink);
+    text-align: right;
+  }
+  .budget-input .unit { color: var(--muted); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 8px; text-align: right; }
+  th { font-size: 0.8rem; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--line); text-align: right; }
+  th.name-col, td.name-col { text-align: left; }
+  tbody tr { border-bottom: 1px solid var(--line); }
+
+  .cat-name { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+  .ratio-cell { white-space: nowrap; }
+  .ratio-cell input {
+    width: 68px;
+    text-align: right;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 8px 10px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    outline: 0;
+    color: var(--ink);
+    -moz-appearance: textfield;
+  }
+  .ratio-cell input::-webkit-outer-spin-button,
+  .ratio-cell input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .ratio-cell input:focus { border-color: var(--accent); }
+  .ratio-cell .pct { color: var(--muted); margin-left: 4px; font-weight: 700; }
+
+  .amount { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.05rem; }
+
+  tfoot td { padding-top: 16px; font-weight: 800; }
+  tfoot .label { text-align: left; color: var(--muted); font-weight: 700; }
+
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+  .summary .box {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .summary .box .k { font-size: 0.82rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+  .summary .box .v { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .summary .box.remain.negative { background: var(--danger-soft); }
+  .summary .box.remain.negative .v { color: var(--danger); }
+  .summary .box.remain.negative .k { color: var(--danger); }
+
+  .warn {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-top: 12px;
+  }
+  .warn.show { display: flex; }
+  .warn .icon { font-size: 1.1rem; }
+
+  .ratio-status { font-size: 0.85rem; font-weight: 700; margin-top: 10px; text-align: right; }
+  .ratio-status.ok { color: var(--ok); }
+  .ratio-status.off { color: var(--danger); }
+
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  button.reset {
+    background: #fff;
+    border: 2px solid var(--line);
+    color: var(--muted);
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  button.reset:hover { border-color: var(--accent); color: var(--accent); }
+
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+
+  @media (max-width: 520px) {
+    th, td { padding: 10px 4px; }
+    .ratio-cell input { width: 56px; padding: 6px 6px; }
+    .summary { grid-template-columns: 1fr; }
+    .amount { font-size: 0.98rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💰 예산 자동 분배 계산기</h1>
+    <p>총예산을 입력하면 항목별 비율대로 자동 분배됩니다. 비율은 직접 수정할 수 있어요.</p>
+  </header>
+
+  <div class="card">
+    <label class="block" for="budget">총예산</label>
+    <div class="budget-input">
+      <input id="budget" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+      <span class="unit">원</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th class="name-col">항목</th>
+          <th>비율(%)</th>
+          <th>배분 금액</th>
+        </tr>
+      </thead>
+      <tbody id="rows"><!-- JS로 채움 --></tbody>
+      <tfoot>
+        <tr>
+          <td class="label">합계</td>
+          <td class="amount" id="ratioTotal">0%</td>
+          <td class="amount" id="allocTotal">0원</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="ratio-status ok" id="ratioStatus">비율 합계: 100%</div>
+
+    <div class="actions">
+      <button class="reset" id="resetBtn" type="button">기본값(40/30/20/10)으로 초기화</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="summary">
+      <div class="box">
+        <div class="k">배분 합계</div>
+        <div class="v" id="sumAlloc">0원</div>
+      </div>
+      <div class="box remain" id="remainBox">
+        <div class="k">남은 금액</div>
+        <div class="v" id="remain">0원</div>
+      </div>
+    </div>
+    <div class="warn" id="warn">
+      <span class="icon">⚠️</span>
+      <span id="warnText">배분 금액이 총예산을 초과했습니다!</span>
+    </div>
+    <div class="hint">* 남은 금액 = 총예산 − 배분 합계. 비율 합계가 100%가 아니어도 계산은 입력한 비율 그대로 반영됩니다.</div>
+  </div>
+</div>
+
+<script>
+  // 기본 항목 정의
+  const DEFAULTS = [
+    { name: "인건비",  ratio: 40, color: "#4f46e5" },
+    { name: "재료비",  ratio: 30, color: "#0ea5e9" },
+    { name: "운영비",  ratio: 20, color: "#f59e0b" },
+    { name: "예비비",  ratio: 10, color: "#10b981" },
+  ];
+
+  let categories = DEFAULTS.map(c => ({ ...c }));
+
+  const rowsEl      = document.getElementById("rows");
+  const budgetEl    = document.getElementById("budget");
+  const ratioTotalEl= document.getElementById("ratioTotal");
+  const allocTotalEl= document.getElementById("allocTotal");
+  const ratioStatus = document.getElementById("ratioStatus");
+  const sumAllocEl  = document.getElementById("sumAlloc");
+  const remainEl    = document.getElementById("remain");
+  const remainBox   = document.getElementById("remainBox");
+  const warnEl      = document.getElementById("warn");
+  const warnText    = document.getElementById("warnText");
+  const resetBtn    = document.getElementById("resetBtn");
+
+  const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+
+  // 숫자만 추출
+  function parseNumber(str) {
+    const digits = String(str).replace(/[^0-9]/g, "");
+    return digits === "" ? 0 : parseInt(digits, 10);
+  }
+
+  // 예산 입력값을 천단위 콤마 포맷으로
+  function formatBudgetInput() {
+    const v = parseNumber(budgetEl.value);
+    budgetEl.value = v === 0 ? "" : v.toLocaleString("ko-KR");
+  }
+
+  function getBudget() {
+    return parseNumber(budgetEl.value);
+  }
+
+  // 항목 행 그리기
+  function renderRows() {
+    rowsEl.innerHTML = "";
+    categories.forEach((c, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="name-col">
+          <span class="cat-name"><span class="dot" style="background:${c.color}"></span>${c.name}</span>
+        </td>
+        <td class="ratio-cell">
+          <input type="number" min="0" step="1" value="${c.ratio}" data-i="${i}" aria-label="${c.name} 비율">
+          <span class="pct">%</span>
+        </td>
+        <td class="amount" data-amount="${i}">0원</td>
+      `;
+      rowsEl.appendChild(tr);
+    });
+
+    rowsEl.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener("input", e => {
+        const i = +e.target.dataset.i;
+        let v = parseFloat(e.target.value);
+        if (isNaN(v) || v < 0) v = 0;
+        categories[i].ratio = v;
+        update();
+      });
+    });
+  }
+
+  // 전체 재계산 및 표시
+  function update() {
+    const budget = getBudget();
+    const ratioSum = categories.reduce((s, c) => s + c.ratio, 0);
+
+    let allocSum = 0;
+    categories.forEach((c, i) => {
+      const amount = budget * (c.ratio / 100);
+      allocSum += amount;
+      const cell = rowsEl.querySelector(`[data-amount="${i}"]`);
+      if (cell) cell.textContent = won(amount);
+    });
+
+    // 합계 행
+    ratioTotalEl.textContent = (Math.round(ratioSum * 100) / 100) + "%";
+    allocTotalEl.textContent = won(allocSum);
+
+    // 비율 합계 상태
+    const isHundred = Math.abs(ratioSum - 100) < 0.001;
+    ratioStatus.textContent = `비율 합계: ${(Math.round(ratioSum * 100) / 100)}%` +
+      (isHundred ? " ✓" : ` (100%까지 ${(Math.round((100 - ratioSum) * 100) / 100)}% 차이)`);
+    ratioStatus.className = "ratio-status " + (isHundred ? "ok" : "off");
+
+    // 요약: 배분 합계 / 남은 금액
+    const remain = budget - allocSum;
+    sumAllocEl.textContent = won(allocSum);
+    remainEl.textContent = won(remain);
+
+    // 남은 금액이 마이너스면 경고(빨간색)
+    if (remain < -0.0001) {
+      remainBox.classList.add("negative");
+      warnEl.classList.add("show");
+      warnText.textContent = `배분 금액이 총예산을 ${won(Math.abs(remain))} 초과했습니다!`;
+    } else {
+      remainBox.classList.remove("negative");
+      warnEl.classList.remove("show");
+    }
+  }
+
+  // 이벤트 연결
+  budgetEl.addEventListener("input", () => {
+    const pos = budgetEl.value.length;
+    formatBudgetInput();
+    update();
+  });
+
+  resetBtn.addEventListener("click", () => {
+    categories = DEFAULTS.map(c => ({ ...c }));
+    renderRows();
+    update();
+  });
+
+  // 초기 렌더
+  renderRows();
+  update();
+</script>
+</body>
+</html>
